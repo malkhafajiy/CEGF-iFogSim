@@ -111,7 +111,9 @@ def stage_workload():
     by_ch = tr.groupby("kindch").agg(streams=("stream_id", "nunique"), readings=("value", "size"), useful_fraction=("useful", "mean"), mean_entropy=("entropy", "mean")).reset_index()
     by_ch.to_csv(os.path.join(D1, "workload_by_channel_type.csv"), index=False)
 
-    fig, ax = plt.subplots(2, 3, figsize=(14, 7))
+    fig = plt.figure(figsize=(14, 7)); gs = fig.add_gridspec(2, 3)
+    ax = [[fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1]), fig.add_subplot(gs[0, 2])],
+          [fig.add_subplot(gs[1, 0]), fig.add_subplot(gs[1, 1:3])]]
     # (a) example streams
     a = ax[0][0]
     ex = [("WC_slab1", "substrate water content"), ("t_slab1", "substrate temperature"), ("EC_slab1", "substrate EC"), ("Tair", "air temperature")]
@@ -154,16 +156,6 @@ def stage_workload():
         a.text(100 * v + 0.3, i, f"{100 * v:.0f}%  ({s} streams)", va="center", fontsize=8)
     a.set_xlabel("useful readings (%)"); a.set_title("(e) Which sensors carry information", loc="left", fontsize=10); a.grid(axis="y", visible=False)
     a.set_xlim(0, max(100 * order.useful_fraction) * 1.5)
-    # (f) facts
-    a = ax[1][2]; a.axis("off")
-    facts = [("Source", "Autonomous Greenhouse Challenge 2019\n(4TU.ResearchData, CC0)"), ("Crop", "cherry tomato, 6 compartments"),
-             ("Window", f"{meta['params']['real_start']} + {meta['params']['real_hours']:.0f} h real time"),
-             ("Replay", f"{meta['params']['speedup']:.0f}x faster: {meta['sim_horizon_s'] / 60:.0f} simulated minutes"),
-             ("Streams / readings", f"{meta['n_streams']} / {meta['n_readings']}"), ("Useful readings", f"{100 * meta['useful_fraction']:.1f}%"),
-             ("Entropy vs useful", f"AUC {meta['auc_entropy_vs_useful']:.2f}")]
-    for i, (k, v) in enumerate(facts):
-        a.text(0.0, 0.95 - i * 0.135, k, fontsize=10, fontweight="bold", va="top"); a.text(0.52, 0.95 - i * 0.135, v, fontsize=10, va="top")
-    a.set_title("(f) The workload", loc="left", fontsize=10)
     suptitle(fig, "Stage 1 - Real greenhouse workload", fontsize=13, fontweight="bold", x=0.01, ha="left")
     fig.tight_layout(); save(fig, D1, "workload_overview")
     return dict(meta=meta)
