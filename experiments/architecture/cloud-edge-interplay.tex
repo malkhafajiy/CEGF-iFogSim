@@ -1,0 +1,68 @@
+% Cloud-edge interplay and the four challenges of the computing continuum.
+% Same visual style as architecture.tex / cegf-architecture.tex. Compile: tectonic cloud-edge-interplay.tex
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath}
+\usepackage{fontawesome5}
+\usetikzlibrary{arrows.meta}
+
+\definecolor{cData}{RGB}{31,94,168}
+\definecolor{cCtrl}{RGB}{214,108,0}
+\definecolor{cFb}{RGB}{28,135,80}
+\definecolor{cPolF}{RGB}{255,238,204}
+\definecolor{cPolD}{RGB}{196,132,20}
+\definecolor{cSimF}{RGB}{226,236,250}
+\definecolor{cSimD}{RGB}{70,110,170}
+\definecolor{cExtF}{RGB}{238,231,250}
+\definecolor{cExtD}{RGB}{112,72,170}
+\definecolor{cGrp}{RGB}{120,120,120}
+
+\newcommand{\fb}{\fontsize{7}{8.4}\selectfont}
+\newcommand{\fl}{\fontsize{6}{6.9}\selectfont}
+\newcommand{\ic}[2][black!70]{{\color{#1}#2}\,}  % icon before a box title
+
+\tikzset{
+  base/.style={rounded corners=3pt, align=center, font=\fb, inner sep=4pt, line width=0.6pt},
+  comp/.style={base, draw=black!65, fill=white},
+  sim/.style={base, draw=cSimD, fill=cSimF},
+  pol/.style={base, draw=cPolD, fill=cPolF},
+  halo/.style={preaction={draw=white, line width=2.8pt, solid, -}},
+  lab/.style={font=\fl\itshape, inner sep=1.2pt, fill=white, align=center},
+  offer/.style={halo, draw=cData, line width=0.9pt, -{Stealth[length=5pt]}},
+  chal/.style={draw=cGrp, line width=0.7pt, dash pattern=on 2.5pt off 1.8pt},
+}
+
+\begin{document}
+\begin{tikzpicture}
+
+% ======================================================= top row
+\node[sim, text width=3.0cm, minimum height=1.55cm] (edge) at (1.8,4.4)
+  {\ic[cSimD]{\faServer}\textbf{EDGE}\\ \textit{less resources}\\ \textit{less latency}\\ \textit{less reliability}};
+\node[sim, text width=3.0cm, minimum height=1.55cm] (cloud) at (14.2,4.4)
+  {\ic[cSimD]{\faCloud}\textbf{CLOUD}\\ \textit{more resources}\\ \textit{more latency}\\ \textit{more reliability}};
+\node[pol, text width=4.6cm, minimum height=1.0cm, font=\fontsize{8}{9.6}\selectfont] (cc) at (8.0,4.6)
+  {\ic[cPolD]{\faInfinity}\textbf{Cloud--Edge Interplay}\\ (computing continuum)};
+
+\draw[offer] (edge.east |- cc.west) -- node[lab, above=1pt, fill=none]{offer} (cc.west);
+\draw[offer] (cloud.west |- cc.west) -- node[lab, above=1pt, fill=none]{offer} (cc.east);
+
+% ======================================================= challenges
+\foreach \n/\x/\icon/\title/\a/\b/\c in {
+  jd/2.0/\faTasks/1.\ Job Distribution/Partitioning complexity/Dynamic environments/Heterogeneity,
+  df/6.0/\faRandom/2.\ Data Flow/Bandwidth limits/Privacy and security/Data consistency,
+  rt/10.0/\faStopwatch/3.\ Real-Time Processing/Latency guarantees/Accuracy trade-offs/Reliability,
+  rc/14.0/\faCubes/4.\ Resource Coordination/Limited resources/Energy vs.\ performance/Load balancing}
+{
+  \node[comp, text width=3.45cm, minimum height=1.55cm] (\n) at (\x,0.9)
+    {\ic{\icon}\textbf{\title}\\ \textit{\a}\\ \textit{\b}\\ \textit{\c}};
+}
+
+\draw[chal] ([xshift=-1.9cm]cc.south) -- node[lab, pos=0.42]{job allocation\\ challenge} (jd.north);
+\draw[chal] ([xshift=-0.65cm]cc.south) -- node[lab, pos=0.5]{data\\ challenge} (df.north);
+\draw[chal] ([xshift=0.65cm]cc.south) -- node[lab, pos=0.5]{processing\\ challenge} (rt.north);
+\draw[chal] ([xshift=1.9cm]cc.south) -- node[lab, pos=0.42]{resource\\ challenge} (rc.north);
+
+\end{tikzpicture}
+\end{document}

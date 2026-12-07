@@ -4,6 +4,7 @@
 \usepackage{helvet}
 \renewcommand{\familydefault}{\sfdefault}
 \usepackage{amsmath}
+\usepackage{fontawesome5}
 \usetikzlibrary{arrows.meta,shapes.geometric,positioning,backgrounds,calc}
 
 \definecolor{cData}{RGB}{31,94,168}
@@ -20,6 +21,7 @@
 \newcommand{\stage}[1]{{\setlength{\fboxsep}{1.2pt}\colorbox{black}{\textcolor{white}{\fontsize{6}{6}\selectfont\bfseries #1}}}}
 \newcommand{\fb}{\fontsize{6.5}{7.6}\selectfont}
 \newcommand{\fl}{\fontsize{5.5}{6.3}\selectfont}
+\newcommand{\ic}[2][black!70]{{\color{#1}#2}\,}  % icon before a box title
 
 \tikzset{
   base/.style={rounded corners=2pt, align=center, font=\fb, inner sep=2.5pt, line width=0.6pt},
@@ -44,7 +46,7 @@
 \node[comp, minimum width=19cm, minimum height=0.55cm, anchor=south west, font=\fontsize{7}{8}\selectfont] (orch) at (0,11.25)
   {\textbf{Pipeline orchestrator}:\enspace
    \stage{1}\, Workload\enspace$\rightarrow$\enspace\stage{2}\, Policy validation\enspace$\rightarrow$\enspace
-   \stage{3}\, Simulation (20 seeds per configuration)\enspace$\rightarrow$\enspace\stage{4}\,Output analysis\enspace$\rightarrow$\enspace\stage{5}\, Visualization};
+   \stage{3}\, iFogSim Simulation \enspace$\rightarrow$\enspace\stage{4}\,Output analysis\enspace$\rightarrow$\enspace\stage{5}\, Visualization};
 
 % ======================================================= group frames
 \draw[group] (0,4.55) rectangle (4.0,11.0);
@@ -52,7 +54,7 @@
 \draw[group] (0,0.85) rectangle (4.0,4.3);
 \node[gtitle, anchor=south west] at (0,0.85) {\stage{2}\;Offline policy validation};
 \draw[group] (4.4,0.85) rectangle (14.6,11.0);
-\node[gtitle] at (4.4,11.0) {\stage{3}\;iFogSim simulation};
+\node[gtitle] at (4.4,11.0) {\stage{3}\;iFogSim};
 \draw[group] (15.0,0.85) rectangle (19.0,11.0);
 \node[gtitle] at (15.0,11.0) {\stage{4}\;Output analysis};
 
@@ -60,23 +62,23 @@
 
 % ======================================================= (1) inputs
 \node[comp, text width=3.3cm] (cfg) at (2.0,10.1)
-  {\textbf{Run configuration}\\ mode, strategy, load, seed,\\ $\theta,\alpha,\tau$, change time $t_c$};
+  {\ic{\faSlidersH}\textbf{Run configuration}\\ mode, strategy, load, seed, etc.};
 \node[store, text width=3.1cm] (ds) at (2.0,8.95)
-  {\textbf{Greenhouse dataset}};
+  {\ic{\faSeedling}\textbf{Greenhouse dataset}};
 \node[comp, text width=3.3cm] (wb) at (2.0,7.85)
-  {\textbf{Workload builder}\\ 10$\times$ replay, \emph{useful} label,\\ entropy score $H$};
+  {\ic{\faCogs}\textbf{Workload builder}};
 \node[store, text width=3.1cm] (tr) at (2.0,6.7)
-  {\textbf{Real-data trace}\\ 40 streams, 4{,}800 readings};
+  {\ic{\faChartLine}\textbf{Real-data}\\ 40 streams, 4{,}800 readings};
 \node[pol, text width=3.3cm] (pol) at (2.0,5.35)
-  {\textbf{ODRL policies}\\ data selection, job recipient};
+  {\ic[cPolD]{\faFileContract}\textbf{ODRL policies}\\ data selection, job recipient};
 
 \draw[data] (ds) -- (wb);
 \draw[data] (wb) -- (tr);
 
 % ======================================================= (2) validation
-\node[ext, text width=1.5cm] (oval) at (1.1,3.3) {\textbf{OVAL}\\ + SHACL validator};
-\node[comp, text width=1.5cm] (chk) at (3.0,3.3) {\textbf{OdrlEval}\\ (simulator's evaluator)};
-\node[comp, text width=2.9cm] (xc) at (2.05,1.85) {\textbf{Decision cross-check}\\ 451 test requests};
+\node[ext, text width=1.5cm] (oval) at (1.1,3.3) {\ic[cExtD]{\faCheckCircle}\textbf{OVAL}\\ + SHACL validator};
+\node[comp, text width=1.5cm] (chk) at (3.0,3.3) {\ic{\faBalanceScale}\textbf{OdrlEval}\\ (simulator's evaluator)};
+\node[comp, text width=2.9cm] (xc) at (2.05,1.85) {\ic{\faCheckDouble}\textbf{Decision cross-check}};
 
 \draw[ctrl] (oval.north |- pol.south) -- node[lab, pos=0.42]{Turtle} (oval.north);
 \draw[ctrl] (chk.north |- pol.south) -- node[lab, pos=0.42]{JSON} (chk.north);
@@ -91,33 +93,33 @@
 
 % policy decision point
 \node[pol, text width=1.65cm, minimum height=1.55cm] (pdp) at (5.65,5.45)
-  {\textbf{OdrlEval}\\ policy decision point (PDP)};
+  {\ic[cPolD]{\faBalanceScale}\textbf{OdrlEval}\\ PDP};
 
 % cloud tier
-\node[sim, text width=2.6cm] (cloud) at (9.95,9.95) {\textbf{Cloud node}\\ trust 0.95};
-\node[sim, text width=2.6cm] (up) at (9.95,8.85) {\textbf{Shared uplink}\\ 2\,Mbit/s, 50\,ms};
+\node[sim, text width=2.6cm] (cloud) at (9.95,9.95) {\ic[cSimD]{\faCloud}\textbf{Cloud node}\\ trust 0.95};
+\node[sim, text width=2.6cm] (up) at (9.95,8.85) {\ic[cSimD]{\faBroadcastTower}\textbf{Shared uplink}\\ 2\,Mbit/s, 50\,ms};
 
 % edge tier with job-recipient enforcement
 \draw[draw=cPolD, fill=cPolF, rounded corners=3pt, line width=0.6pt] (7.4,6.2) rectangle (12.45,7.85);
-\node[font=\fl\bfseries, text=cPolD!70!black] at (9.95,7.64) {PEP: job-recipient enforcement (strategy \texttt{cegf})};
-\node[sim, text width=1.38cm] (e1) at (8.3,6.78)  {\textbf{Gateway e1}\\ trust 0.90};
-\node[sim, text width=1.38cm] (e2) at (9.95,6.78) {\textbf{Gateway e2}\\ trust 0.85};
-\node[sim, text width=1.38cm] (e3) at (11.6,6.78) {\textbf{Gateway e3}\\ trust 0.55};
+\node[font=\fl\bfseries, text=cPolD!70!black] at (9.95,7.64) {{\faShield*}~PEP: job-recipient enforcement (strategy \texttt{cegf})};
+\node[sim, text width=1.38cm] (e1) at (8.3,6.78)  {\ic[cSimD]{\faServer}\textbf{Gateway}\\ trust 0.90};
+\node[sim, text width=1.38cm] (e2) at (9.95,6.78) {\ic[cSimD]{\faServer}\textbf{Gateway}\\ trust 0.85};
+\node[sim, text width=1.38cm] (e3) at (11.6,6.78) {\ic[cSimD]{\faServer}\textbf{Gateway}\\ trust 0.55};
 
 % device tier with data-selection enforcement
-\draw[draw=cPolD, fill=cPolF, rounded corners=3pt, line width=0.6pt] (7.4,1.85) rectangle (10.75,3.6);
-\node[font=\fl\bfseries, text=cPolD!70!black] at (9.12,3.4) {PEP: data selection ($H\ge\theta$)};
-\node[sim, text width=1.38cm] (sen) at (8.3,2.5)  {\textbf{Sensors} $\times$40\\ soil and climate};
-\node[sim, text width=1.38cm] (cam) at (9.95,2.5) {\textbf{Cameras} $\times$12\\ synthetic frames};
-\node[sim, text width=1.38cm] (job) at (11.6,2.5) {\textbf{Job sources}\\ 4 job types};
+\draw[draw=cPolD, fill=cPolF, rounded corners=3pt, line width=0.6pt] (7.4,1.85) rectangle (10.75,2.95);
+\node[font=\fl\bfseries, text=cPolD!70!black] at (9.08,2.77) {{\faShield*}~PEP: data selection ($H\ge\theta$)};
+\node[sim, text width=1.38cm] (sen) at (8.3,2.28)  {\ic[cSimD]{\faThermometerHalf}\textbf{Sensors}};
+\node[sim, text width=1.38cm] (cam) at (9.95,2.28) {\ic[cSimD]{\faCamera}\textbf{Cameras}};
+\node[sim, inner xsep=2pt] (job) at (11.72,2.28) {\ic[cSimD]{\faTasks}\textbf{Job sources}};
 
 % metrics
-\node[comp, text width=1.5cm] (met) at (13.62,9.95) {\textbf{Metrics}\\ per-item records, violation audit};
+\node[comp, text width=1.5cm] (met) at (13.62,9.95) {\ic{\faClipboardList}\textbf{Metrics}\\ per-item records, violation audit};
 
 % --- data flows inside the topology
-\draw[data] (8.3,3.6) -- node[lab, pos=0.5]{readings} (8.3,6.2);
-\draw[data] (9.95,3.6) -- node[lab, pos=0.5]{frames} (9.95,6.2);
-\draw[data] (job.north) -- node[lab, pos=0.5]{jobs} (11.6,6.2);
+\draw[data] (8.3,2.95) -- node[lab, pos=0.5]{readings} (8.3,6.2);
+\draw[data] (9.95,2.95) -- node[lab, pos=0.5]{frames} (9.95,6.2);
+\draw[data] (job.north) -- node[lab, pos=0.5]{jobs} (job.north |- 0,6.2);
 \draw[data, {Stealth[length=3.5pt]}-{Stealth[length=3.5pt]}] (e1.east) -- (e2.west);
 \draw[data, {Stealth[length=3.5pt]}-{Stealth[length=3.5pt]}] (e2.east) -- (e3.west);
 \draw[data] (8.3,7.85) -- (9.0,8.5);
@@ -139,35 +141,32 @@
 % --- PDP <-> enforcement points
 \draw[ctrl] (6.5,6.05) -- (7.6,6.05) -- (7.6,6.2);
 \draw[fb]   (7.85,6.2) -- (7.85,5.72) -- (6.5,5.72);
-\draw[fb]   (7.85,3.6) -- (7.85,5.18) -- (6.5,5.18);
-\draw[ctrl] (6.5,4.85) -- (7.6,4.85) -- (7.6,3.6);
+\draw[fb]   (7.85,2.95) -- (7.85,5.18) -- (6.5,5.18);
+\draw[ctrl] (6.5,4.85) -- (7.6,4.85) -- (7.6,2.95);
 \node[base, draw=cPolD, fill=white, text width=2.05cm, align=flush left, font=\fl] at (5.6,3.3)
   {\textbf{PDP $\leftrightarrow$ PEP}\\ \textcolor{cFb}{context in}: job labels, recipient availability and trust (gateways); entropy $H$ (sensors, cameras)\\ \textcolor{cCtrl}{decision out}: permit or prohibit};
 
 % ======================================================= (4) analysis
-\node[store, text width=3.1cm] (raw) at (17.0,9.95) {\textbf{Raw results}\\ one RESULT row per run};
+\node[store, text width=3.1cm] (raw) at (17.0,9.82) {\ic{\faDatabase}\textbf{Raw results}\\ one RESULT row per run};
 \node[comp, text width=3.5cm, align=flush left, font=\fl] (agg) at (17.0,8.3)
-  {{\fb\textbf{Statistical analysis}}\\[1pt]
+  {{\fb\ic{\faCalculator}\textbf{Statistical analysis}}\\[1pt]
    \textbullet\ per-run metrics: on-time delivery, recall, uplink traffic, violations, deadline misses\\
    \textbullet\ mean $\pm$ 95\,\% CI over 20 seeds\\
    \textbullet\ comparison across modes, strategies, $\theta$, load, $\alpha\times\tau$, before/after $t_c$};
-\draw[data] (met.east) -- node[lab, above=1pt, fill=none]{RESULT} (raw.west);
+\draw[data] (met.east) -- node[lab, above=1pt, fill=none]{RESULT} (raw.west |- met.east);
 \draw[data] (raw) -- (agg);
 
 % separator and (5) visualization
 \draw[cGrp, line width=0.7pt] (15.0,6.95) -- (19.0,6.95);
 \node[gtitle] at (15.0,6.95) {\stage{5}\;Visualization};
-\newcommand{\thumb}[4]{%
-  \node[draw=black!40, fill=white, inner sep=1pt, minimum width=1.75cm, minimum height=1.05cm] (#4) at (#1)
-    {\includegraphics[width=1.65cm, height=0.95cm, keepaspectratio]{#2}};
-  \node[font=\fl, anchor=north] at (#4.south) {#3};}
-\thumb{16.05,5.8}{workload_overview.png}{workload}{t1}
-\thumb{17.95,5.8}{policy_validation.png}{policy validation}{t2}
-\thumb{16.05,4.1}{fig1_data_flow_real_trace.png}{E1 data flow}{t3}
-\thumb{17.95,4.1}{fig3_job_distribution.png}{E2 job distribution}{t4}
-\thumb{16.05,2.4}{fig4_threshold_sensitivity.png}{E2 thresholds $\alpha\times\tau$}{t5}
-\thumb{17.95,2.4}{fig5_policy_change.png}{E3 policy change}{t6}
-\draw[data] (agg.south -| 18.6,0) -- (18.6,6.38);
+\node[comp, text width=3.5cm, align=flush left, font=\fl, anchor=north] (vis) at (17.0,6.2)
+  {{\fb\ic{\faChartBar}\textbf{Result figures}}\\[1pt]
+   \textbullet\ workload overview\\
+   \textbullet\ policy validation (OVAL vs.\ simulator)\\
+   \textbullet\ E1: data flow, entropy threshold $\theta$\\
+   \textbullet\ E2: job distribution, thresholds $\alpha\times\tau$\\
+   \textbullet\ E3: policy change at $t_c$};
+\draw[data] (agg.south -| 18.6,0) -- (vis.north -| 18.6,0);
 
 % ======================================================= legend
 \begin{scope}[shift={(0.2,0.05)}]
@@ -176,14 +175,14 @@
   \node[sim, minimum width=0.55cm, minimum height=0.3cm] at (2.75,0.35) {};
   \node[font=\fl, anchor=west] at (3.1,0.35) {simulated entity};
   \node[pol, minimum width=0.55cm, minimum height=0.3cm] at (5.2,0.35) {};
-  \node[font=\fl, anchor=west] at (5.55,0.35) {policy element (PDP / PEP)};
-  \node[ext, minimum width=0.55cm, minimum height=0.3cm] at (8.6,0.35) {};
-  \node[font=\fl, anchor=west] at (8.95,0.35) {external tool};
-  \node[store, minimum width=0.45cm, minimum height=0.32cm] at (10.85,0.35) {};
-  \node[font=\fl, anchor=west] at (11.15,0.35) {data artefact};
-  \draw[data] (13.2,0.35) -- (13.75,0.35); \node[font=\fl, anchor=west] at (13.8,0.35) {data};
-  \draw[ctrl] (14.75,0.35) -- (15.3,0.35); \node[font=\fl, anchor=west] at (15.35,0.35) {control};
-  \draw[fb] (16.55,0.35) -- (17.1,0.35); \node[font=\fl, anchor=west] at (17.15,0.35) {feedback};
+  \node[font=\fl, anchor=west] at (5.55,0.35) {Policy Decision / Enforcement Point (PDP / PEP)};
+  \node[ext, minimum width=0.55cm, minimum height=0.3cm] at (10.55,0.35) {};
+  \node[font=\fl, anchor=west] at (10.9,0.35) {external tool};
+  \node[store, minimum width=0.45cm, minimum height=0.32cm] at (12.6,0.35) {};
+  \node[font=\fl, anchor=west] at (12.9,0.35) {data artefact};
+  \draw[data] (14.55,0.35) -- (15.05,0.35); \node[font=\fl, anchor=west] at (15.1,0.35) {data};
+  \draw[ctrl] (15.8,0.35) -- (16.3,0.35); \node[font=\fl, anchor=west] at (16.35,0.35) {control};
+  \draw[fb] (17.35,0.35) -- (17.85,0.35); \node[font=\fl, anchor=west] at (17.9,0.35) {feedback};
 \end{scope}
 
 \end{tikzpicture}

@@ -1,0 +1,119 @@
+% CEGF conceptual architecture (governance / management / data-edge-cloud layers).
+% Same visual style as architecture.tex. Compile: tectonic cegf-architecture.tex
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath}
+\usepackage{fontawesome5}
+\usetikzlibrary{arrows.meta}
+
+\definecolor{cData}{RGB}{31,94,168}
+\definecolor{cCtrl}{RGB}{214,108,0}
+\definecolor{cFb}{RGB}{28,135,80}
+\definecolor{cPolF}{RGB}{255,238,204}
+\definecolor{cPolD}{RGB}{196,132,20}
+\definecolor{cSimF}{RGB}{226,236,250}
+\definecolor{cSimD}{RGB}{70,110,170}
+\definecolor{cExtF}{RGB}{238,231,250}
+\definecolor{cExtD}{RGB}{112,72,170}
+\definecolor{cGrp}{RGB}{120,120,120}
+
+\newcommand{\fb}{\fontsize{7}{8.2}\selectfont}
+\newcommand{\fl}{\fontsize{6}{6.9}\selectfont}
+\newcommand{\ic}[2][black!70]{{\color{#1}#2}\,}  % icon before a box title
+\newcommand{\pep}[1]{\textcolor{cPolD!80!black}{{\faShield*}~\textbf{enforcement point:}}\\ #1}
+
+\tikzset{
+  base/.style={rounded corners=2pt, align=center, font=\fb, inner sep=3pt, line width=0.6pt,
+    execute at begin node={\hyphenpenalty10000 \exhyphenpenalty10000 }},
+  comp/.style={base, draw=black!65, fill=white},
+  sim/.style={base, draw=cSimD, fill=cSimF},
+  pol/.style={base, draw=cPolD, fill=cPolF},
+  ext/.style={base, draw=cExtD, fill=cExtF},
+  group/.style={draw=cGrp, rounded corners=4pt, line width=0.7pt},
+  gtitle/.style={font=\footnotesize\bfseries, anchor=north west, inner sep=0pt},
+  halo/.style={preaction={draw=white, line width=2.8pt, solid, -}},
+  lab/.style={font=\fl, inner sep=1.2pt, fill=white, align=center},
+  data/.style={halo, draw=cData, line width=1.2pt, -{Stealth[length=5pt]}},
+  job/.style={halo, draw=cData, line width=1.2pt, dash pattern=on 4pt off 2.2pt, -{Stealth[length=5pt]}},
+  ctrl/.style={halo, draw=cCtrl, line width=0.8pt, dash pattern=on 3.5pt off 2pt, -{Stealth[length=4.5pt]}},
+  fb/.style={halo, draw=cFb, line width=0.95pt, dash pattern=on 0.9pt off 1.6pt, -{Stealth[length=4.5pt]}},
+}
+
+\begin{document}
+\begin{tikzpicture}
+
+% ======================================================= planes
+\draw[group] (0.2,8.3) rectangle (15.3,11.1);
+\draw[group] (0.2,4.9) rectangle (15.3,7.5);
+\draw[group] (0.2,0.2) rectangle (15.3,4.0);
+\node[gtitle] at (0.4,10.92) {\ic{\faGavel}Governance (what-to-do)};
+\node[gtitle] at (0.4,7.32)  {\ic{\faCogs}Management (how-to-do)};
+\node[gtitle] at (0.4,3.82)  {\ic{\faLayerGroup}Data-Edge-Cloud layer model};
+
+% ======================================================= governance
+\node[comp, minimum height=1.7cm, text width=4.6cm] (crit) at (2.75,9.45)
+  {\ic{\faListUl}\textbf{Criteria}\\ data: frequency, sensitivity, freshness, value\\ job: criticality, confidentiality};
+\node[pol, minimum height=1.7cm, text width=4.0cm] (pol) at (7.6,9.45)
+  {\ic[cPolD]{\faFileContract}\textbf{ODRL policies}\\ data to transfer, communication protocol, job recipient\\ configurable thresholds};
+\node[ext, minimum height=1.7cm, text width=3.4cm] (valid) at (12.6,9.45)
+  {\ic[cExtD]{\faCheckCircle}\textbf{Policy validation}\\ ODRL conformance\\ (design time)};
+
+\draw[ctrl] (crit) -- (pol);
+\draw[ctrl] (pol) -- (valid);
+
+% ======================================================= management
+\node[comp, minimum height=1.6cm, text width=4.0cm] (context) at (2.5,5.95)
+  {\ic{\faTags}\textbf{Labels and node state}\\ data labels and job labels\\ (values of the criteria)\\ node state: availability, trust};
+\node[pol, minimum height=1.6cm, text width=3.3cm] (pdp) at (7.0,5.95)
+  {\ic[cPolD]{\faBalanceScale}\textbf{Policy decision point}\\ evaluates the policies:\\ permission or prohibition};
+\node[comp, minimum height=1.6cm, text width=2.9cm] (select) at (10.75,5.95)
+  {\ic{\faBullseye}\textbf{Recipient selection}\\ one node among those permitted, offloading};
+\node[comp, minimum height=1.6cm, text width=2.3cm] (monitor) at (13.75,5.95)
+  {\ic{\faClipboardList}\textbf{Monitoring and audit}\\ decisions, outcomes};
+
+\draw[fb] (context) -- (pdp);
+\draw[ctrl] (pdp) -- (select);
+
+% ======================================================= data-edge-cloud layers
+\node[sim, minimum height=1.9cm, text width=3.5cm] (dl) at (3.2,2.15)
+  {\ic[cSimD]{\faThermometerHalf}\textbf{Data layer}\\ data nodes ($d_n$)\\ \pep{data to transfer, protocol}};
+\node[sim, minimum height=1.9cm, text width=3.3cm] (el) at (7.7,2.15)
+  {\ic[cSimD]{\faServer}\textbf{Edge layer}\\ edge nodes ($e_n$)\\ \pep{job recipient, protocol}};
+\node[sim, minimum height=1.9cm, text width=3.1cm] (cl) at (13.3,2.15)
+  {\ic[cSimD]{\faCloud}\textbf{Cloud layer}\\ cloud nodes ($c_n$)};
+
+\draw[data] ([yshift=4.5mm]dl.east) -- node[lab, above=1pt, fill=none] {data} ([yshift=4.5mm]el.west);
+\draw[data] ([yshift=4.5mm]el.east) -- node[lab, above=1pt, fill=none] {processed data} ([yshift=4.5mm]cl.west);
+\draw[job] ([yshift=-4.5mm]dl.east) -- node[lab, below=1pt, fill=none] {job} ([yshift=-4.5mm]el.west);
+\draw[job] ([yshift=-4.5mm]el.east) -- node[lab, below=1pt, fill=none] {offloaded job} ([yshift=-4.5mm]cl.west);
+\draw[job] ([xshift=-7mm]el.south) -- ++(0,-0.45) -- node[lab, below=1pt, fill=none] {peer edge node} ++(1.4,0) -- ([xshift=7mm]el.south);
+
+% ======================================================= between planes
+\draw[ctrl] ([xshift=-4mm]pol.south) -- node[lab, right=2pt, pos=0.45, fill=none] {policies, thresholds} ([xshift=2mm]pdp.north);
+\draw[fb] (1.0,4.0) -- node[lab, right=2pt, pos=0.22, fill=none] {labels, node state} (1.0,5.15);
+\draw[ctrl] ([xshift=-5mm]pdp.south) -- (6.5,3.1);
+\draw[ctrl] (6.5,4.45) -- (4.85,4.45) -- (4.85,3.1);
+\node[lab, fill=none, anchor=south east] at (6.4,4.47) {data and protocol decisions};
+\draw[ctrl] (select.south) -- (10.75,4.45) -- node[lab, above=1pt, fill=none] {job recipient} (8.6,4.45) -- (8.6,3.1);
+\draw[fb] (13.75,4.0) -- node[lab, left=2pt, pos=0.45, fill=none] {decisions, outcomes} (13.75,5.15);
+
+% ======================================================= legend
+\begin{scope}[yshift=-0.3cm]
+  \node[comp, minimum width=0.55cm, minimum height=0.3cm] at (0.6,0) {};
+  \node[font=\fl, anchor=west] at (0.95,0) {component};
+  \node[pol, minimum width=0.55cm, minimum height=0.3cm] at (2.55,0) {};
+  \node[font=\fl, anchor=west] at (2.9,0) {policy element};
+  \node[ext, minimum width=0.55cm, minimum height=0.3cm] at (4.85,0) {};
+  \node[font=\fl, anchor=west] at (5.2,0) {validation tool};
+  \node[sim, minimum width=0.55cm, minimum height=0.3cm] at (7.2,0) {};
+  \node[font=\fl, anchor=west] at (7.55,0) {layer};
+  \draw[data] (0.35,-0.45) -- (0.9,-0.45); \node[font=\fl, anchor=west] at (0.95,-0.45) {data flow ($\mathcal{DF}$)};
+  \draw[job]  (2.8,-0.45) -- (3.35,-0.45); \node[font=\fl, anchor=west] at (3.4,-0.45) {job distribution ($\mathcal{JD}$)};
+  \draw[ctrl] (5.8,-0.45) -- (6.3,-0.45); \node[font=\fl, anchor=west] at (6.35,-0.45) {control: policies, decisions};
+  \draw[fb]   (9.25,-0.45) -- (9.75,-0.45); \node[font=\fl, anchor=west] at (9.8,-0.45) {feedback: labels, state, outcomes};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}
