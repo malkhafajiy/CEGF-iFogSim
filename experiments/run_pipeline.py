@@ -69,7 +69,6 @@ def save(fig, folder, name):
     folder = PAPER_DIR or folder
     os.makedirs(folder, exist_ok=True)
     fig.savefig(os.path.join(folder, name + ".png"), dpi=170, bbox_inches="tight")
-    fig.savefig(os.path.join(folder, name + ".pdf"), bbox_inches="tight")
     plt.close(fig)
     print("  figure:", os.path.relpath(os.path.join(folder, name + ".png"), ROOT), flush=True)
 
@@ -424,11 +423,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--stages", default="all")
     ap.add_argument("--seeds", type=int, default=20)
-    ap.add_argument("--paper-figures", default=None, help="folder for title-free publication figures")
+    ap.add_argument("--paper-figures", default=None, help="folder for the publication figures (drawn by paper_figures.py after the stages)")
     ap.add_argument("--parts", default="e1,e2,e3", help="simulation experiments to (re)run")
     a = ap.parse_args()
-    global PAPER_DIR
-    PAPER_DIR = os.path.abspath(a.paper_figures) if a.paper_figures else None
     st = ["workload", "policies", "simulation", "summary"] if a.stages == "all" else a.stages.split(",")
     os.makedirs(RES, exist_ok=True)
     t0 = time.time()
@@ -443,6 +440,11 @@ def main():
         stage_figures()
     if "summary" in st:
         stage_summary(a.seeds)
+    if a.paper_figures:
+        print("[paper] publication figures", flush=True)
+        sys.path.insert(0, HERE)
+        import paper_figures
+        paper_figures.make_all(os.path.abspath(a.paper_figures))
     print(f"done in {(time.time() - t0) / 60:.1f} min -> {RES}")
 
 

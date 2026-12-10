@@ -34,7 +34,7 @@ python experiments/run_pipeline.py
 
 It compiles the code, downloads the real greenhouse data (8 MB, CC0) and builds the workload trace, validates the ODRL policies against OVAL (fetch it once with `python -P experiments/odrl_engine/fetch_oval.py`), runs the iFogSim2 experiments, and writes figures, tables and `results/RUN_SUMMARY.md` to `results/`.
 
-Useful options: `--stages workload,policies,simulation,figures,summary` (run only some stages), `--seeds 3` (quick test), `--parts e1,e2,e3` (re-run only some experiments), `--paper-figures DIR` (title-free figures for a paper).
+Useful options: `--stages workload,policies,simulation,figures,summary` (run only some stages), `--seeds 3` (quick test), `--parts e1,e2,e3` (re-run only some experiments), `--paper-figures DIR` (publication figures, drawn by `experiments/paper_figures.py` from the saved results; can also be run on its own).
 
 **A single simulation** (after the pipeline has compiled the code):
 
